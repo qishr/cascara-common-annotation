@@ -1,0 +1,52 @@
+plugins {
+    id "java-library"
+    id "io.github.qishr.cascara.conventions" version "0.1.0"
+    id "io.github.qishr.cascara.publish" version "0.1.1"
+}
+
+java { modularity.inferModulePath = true }
+
+repositories {
+	mavenLocal()
+	mavenCentral()
+}
+
+dependencies {
+    implementation(platform("io.github.qishr:cascara-meta-bom:$cascara_version"))
+
+    testImplementation("org.junit.jupiter:junit-jupiter-api")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine")
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.addStringOption('Xdoclint:-missing', '-quiet')
+}
+
+tasks.named('compileTestJava', JavaCompile) {
+    modularity.inferModulePath = true
+}
+
+test {
+    useJUnitPlatform()
+    jvmArgs = [
+        '--module-path', "$buildDir/modulepath",
+        '--add-modules', 'ALL-MODULE-PATH'
+    ]
+}
+
+tasks.withType(Jar).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.withType(Test).configureEach {
+    testLogging {
+        events = ['failed']
+        showStandardStreams = true
+    }
+    jvmArgs '--add-opens', 'java.base/java.lang=ALL-UNNAMED',
+            '--add-opens', 'java.base/java.util=ALL-UNNAMED',
+            '--add-opens', 'java.base/java.lang=cascara.common.annotation',
+            '--add-opens', 'java.base/java.util=cascara.common.annotation'
+}
+
