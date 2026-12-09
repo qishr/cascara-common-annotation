@@ -19,7 +19,7 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-tasks.register('buildModule') {
+tasks.register('buildArtifact') {
     group = 'build'
     description = 'Builds the module'
     dependsOn(tasks.named('build'))
